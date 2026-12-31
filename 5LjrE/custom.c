@@ -29,9 +29,15 @@ bool process_custom(uint16_t keycode, keyrecord_t *record) {
             }
             return false;
 
-        // One tap: Caps Word (QMK's normal behaviour). Two taps: Caps Lock.
+        // One tap: Caps Word. Two taps: Caps Lock. One tap cancels whichever is on.
         case CW_TOGG:
             if (!record->event.pressed) return true;
+            if (host_keyboard_led_state().caps_lock) {
+                caps_tapped = false;
+                caps_word_off();
+                tap_code(KC_CAPS);
+                return false;
+            }
             if (caps_tapped && timer_elapsed32(caps_timer) < CAPS_DOUBLE_TAP_MS) {
                 caps_tapped = false;
                 caps_word_off();
