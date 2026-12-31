@@ -1,3 +1,6 @@
+# Custom QMK here
+OS_DETECTION_ENABLE = yes
+
 CONSOLE_ENABLE = no
 COMMAND_ENABLE = no
 ORYX_ENABLE = yes
