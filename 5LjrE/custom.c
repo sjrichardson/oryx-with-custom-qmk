@@ -1,8 +1,18 @@
 // Custom QMK for this layout. Included from keymap.c.
 
+// Max time between the two taps of the Caps key, in ms.
+#define CAPS_DOUBLE_TAP_MS 250
+
 // Runs before Oryx's own process_record_user code.
 // Return false = key fully handled here, true = carry on as normal.
 bool process_custom(uint16_t keycode, keyrecord_t *record) {
+    static bool     caps_tapped = false;
+    static uint32_t caps_timer  = 0;
+
+    if (record->event.pressed && keycode != CW_TOGG) {
+        caps_tapped = false; // another key in between: not a double tap
+    }
+
     switch (keycode) {
         // Window switcher. On Windows (or an unrecognised OS) the plain
         // Ctrl+Alt+Tab from Oryx goes through untouched.
@@ -18,6 +28,38 @@ bool process_custom(uint16_t keycode, keyrecord_t *record) {
                 unregister_code(KC_LALT);
             }
             return false;
+
+        // One tap: Caps Word (QMK's normal behaviour). Two taps: Caps Lock.
+        case CW_TOGG:
+            if (!record->event.pressed) return true;
+            if (caps_tapped && timer_elapsed32(caps_timer) < CAPS_DOUBLE_TAP_MS) {
+                caps_tapped = false;
+                caps_word_off();
+                tap_code(KC_CAPS);
+                return false;
+            }
+            caps_tapped = true;
+            caps_timer  = timer_read32();
+            return true;
     }
     return true;
 }
+
+// Caps key colour (LED 12 = the Caps Word key on Main). Shown on every layer.
+// Caps Lock: red. Caps Word: green. Neither: the normal Oryx colour.
+#ifdef RGB_MATRIX_ENABLE
+#define CAPS_KEY_LED 12
+
+bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
+    if (rawhid_state.rgb_control) return true; // Keymapp is controlling the lights
+    if (CAPS_KEY_LED < led_min || CAPS_KEY_LED >= led_max) return true;
+
+    uint8_t v = rgb_matrix_get_val(); // follow the keyboard's brightness
+    if (host_keyboard_led_state().caps_lock) {
+        rgb_matrix_set_color(CAPS_KEY_LED, v, 0, 0);
+    } else if (is_caps_word_on()) {
+        rgb_matrix_set_color(CAPS_KEY_LED, 0, v, 0);
+    }
+    return true;
+}
+#endif
