@@ -52,7 +52,8 @@ bool process_custom(uint16_t keycode, keyrecord_t *record) {
 
 bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     if (rawhid_state.rgb_control) return true; // Keymapp is controlling the lights
-    if (CAPS_KEY_LED < led_min || CAPS_KEY_LED >= led_max) return true;
+    // No led_min/led_max check on purpose: Oryx repaints every key during the last
+    // group of LEDs, so this has to be set again after that.
 
     uint8_t v = rgb_matrix_get_val(); // follow the keyboard's brightness
     if (host_keyboard_led_state().caps_lock) {
