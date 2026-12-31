@@ -87,14 +87,12 @@ const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = LAYOUT(
 
 const uint16_t PROGMEM combo0[] = { MT(MOD_RCTL, KC_J), KC_K, COMBO_END};
 const uint16_t PROGMEM combo1[] = { KC_D, MT(MOD_LCTL, KC_F), COMBO_END};
-const uint16_t PROGMEM combo2[] = { MT(MOD_LCTL, KC_F), MT(MOD_RCTL, KC_J), COMBO_END};
-const uint16_t PROGMEM combo3[] = { LT(1, KC_ENTER), LT(2, KC_SPACE), COMBO_END};
+const uint16_t PROGMEM combo2[] = { LT(1, KC_ENTER), LT(2, KC_SPACE), COMBO_END};
 
 combo_t key_combos[COMBO_COUNT] = {
     COMBO(combo0, OSM(MOD_RSFT)),
     COMBO(combo1, OSM(MOD_LSFT)),
-    COMBO(combo2, KC_CAPS),
-    COMBO(combo3, LALT(LGUI(KC_SPACE))),
+    COMBO(combo2, LALT(LGUI(KC_SPACE))),
 };
 
 
